@@ -9,12 +9,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="درس‌نامه — برنامه‌ریز درسی فارسی: برنامهٔ هفتگی، تکالیف، امتحانات، نمرات و مطالعهٔ عصرانه؛ کاملاً تحت وب و بدون نصب." />
-    <meta name="theme-color" content="#080b16" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="icon" href="./icons/icon-192.png" type="image/png" />
+    <meta name="theme-color" content="#080b16" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: 'self'; font-src data:; connect-src 'none'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'"
+      content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'"
     />
     <title>درس‌نامه — برنامه‌ریز درسی</title>
     <meta name="mobile-web-app-capable" content="yes" />
@@ -187,7 +186,12 @@ html[data-sidebar='collapsed'] .sidebar {
   margin-right: calc(-1 * var(--sidebar-w));
   opacity: 0;
   pointer-events: none;
+  visibility: hidden;
+  transition: margin-right .22s ease, transform .22s ease, opacity .18s ease, visibility 0s .22s;
 }
+html[data-sidebar='open'] .sidebar { visibility: visible; }
+/* F-11: در حالت جمع‌شده، نوار کناری از درخت دسترس‌پذیری هم بیرون می‌آید. */
+html[data-sidebar='collapsed'] .sidebar[inert] { visibility: hidden; }
 .sidebar-backdrop {
   display: none;
   position: fixed; inset: 0; z-index: 39;
@@ -772,8 +776,33 @@ html[data-theme='light'] .wizard-aside .aside-card { background: rgba(255,255,25
 
 @media (max-width: 1000px) {
   .wizard { grid-template-columns: 1fr; }
-  .wizard-aside { display: none; }
+  /* F-13: ستون کناری جادوگر پنهان نمی‌شود؛ در چیدمان تک‌ستونی زیر فرم می‌آید
+     تا دکمه‌های «کاربر جدید» و «تغییر کاربر» همیشه در دسترس بمانند. */
+  .wizard-aside {
+    border-right: none;
+    border-top: 1px solid var(--border);
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+  }
+  .wizard-aside .wizard-brand { display: none; }
+  .wizard-aside .aside-card { flex: 1 1 240px; margin: 0; }
+  .wizard-aside .aside-note { display: none; }
+  .wizard-aside .aside-account { border-top: none; margin-top: 0; padding-top: 0; width: 100%; }
   .wizard-main { min-height: auto; }
+}
+
+/* F-33: احترام به تنظیم «کاهش حرکت» سیستم‌عامل */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* اجرای به‌صورت PWA (standalone): نوار آدرس مرورگر نیست؛ فضای عمودی آزاد می‌شود */
@@ -900,6 +929,10 @@ html[data-theme='light'] .hero-next { background: rgba(255,255,255,.55); border-
 .task-meta-row .sep { color: var(--muted-2); opacity: .5; }
 .task-actions { display: flex; gap: 2px; opacity: 0; transition: opacity .16s ease; }
 .task-item:hover .task-actions, .task-actions:focus-within { opacity: 1; }
+/* F-14: دستگاه لمسی hover ندارد؛ دکمه‌های ویرایش و حذف همیشه نمایان باشند. */
+@media (hover: none) {
+  .task-actions { opacity: 1; }
+}
 .task-desc { font-size: 10.5px; color: var(--muted-2); margin-top: 2px; line-height: 1.8; }
 
 .exam-list { display: flex; flex-direction: column; gap: 8px; }
@@ -1004,7 +1037,7 @@ html[data-theme='light'] .hero-next { background: rgba(255,255,255,.55); border-
   direction: ltr; outline: none; font-variant-numeric: tabular-nums;
 }
 .time-input:hover { border-color: var(--border); }
-.time-input:focus { border-color: var(--accent); background: rgba(8,13,26,.4); color: var(--text); }
+.time-input:focus { border-color: var(--accent); background: var(--panel-soft); color: var(--text); }
 .period-time .dash { color: var(--muted-2); font-size: 8px; }
 .period-subject { min-width: 0; }
 .subject-select { padding: 6px 8px; font-size: 11px; border-radius: 8px; border-color: transparent; background-color: rgba(148,163,184,.05); }
@@ -1294,7 +1327,7 @@ html[data-theme='light'] .overall-card { background: radial-gradient(320px 200px
 .score-input-wrap { display: flex; align-items: center; gap: 4px; }
 .score-input {
   width: 70px; padding: 5px 7px; font-size: 11.5px; border-radius: 8px;
-  background: rgba(8,13,26,.45); border: 1px solid var(--border); color: var(--text);
+  background: var(--panel-soft); border: 1px solid var(--border); color: var(--text);
   direction: ltr; text-align: center; font-family: inherit; outline: none;
 }
 .score-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
@@ -1516,7 +1549,7 @@ kbd {
 .pomo-presets { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: center; font-size: 10px; color: var(--muted); }
 .pomo-presets .chip { padding: 3px 9px; font-size: 9.5px; }
 .pomo-custom {
-  width: 48px; padding: 3px 5px; border-radius: 7px; background: rgba(8,13,26,.45);
+  width: 48px; padding: 3px 5px; border-radius: 7px; background: var(--panel-soft);
   border: 1px solid var(--border); color: var(--text); font-size: 10.5px; text-align: center;
   direction: ltr; font-family: inherit; outline: none;
 }
@@ -1638,646 +1671,7 @@ kbd {
   .data-table { min-width: 0; }
 }
 
-/* ------------------------------- AI advisor ------------------------------ */
-
-.ai-hero {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr);
-  gap: 24px;
-  align-items: center;
-  padding: 30px 32px;
-  overflow: hidden;
-}
-
-.ai-hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(520px 280px at 88% 8%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%),
-    radial-gradient(420px 260px at 8% 100%, rgba(45, 212, 191, .08), transparent 70%);
-  pointer-events: none;
-}
-
-.ai-hero-copy {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.ai-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  align-self: flex-start;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: 10px;
-  font-weight: 750;
-}
-
-.ai-hero h2 {
-  font-size: 28px;
-  font-weight: 850;
-  letter-spacing: -.8px;
-  line-height: 1.4;
-}
-
-.ai-hero p {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 2;
-  max-width: 540px;
-}
-
-.ai-hero-actions { gap: 8px; flex-wrap: wrap; }
-.ai-hero .hint { margin-top: 2px; }
-
-.ai-hero-orb {
-  position: relative;
-  z-index: 1;
-  min-height: 240px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.ai-orb-ring {
-  position: absolute;
-  width: 196px;
-  height: 196px;
-  border-radius: 50%;
-  border: 1px dashed color-mix(in srgb, var(--accent) 35%, transparent);
-  animation: ai-spin 28s linear infinite;
-}
-
-.ai-orb-core {
-  position: relative;
-  width: 132px;
-  height: 132px;
-  border-radius: 38px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  color: #fff;
-  box-shadow: 0 26px 60px -18px color-mix(in srgb, var(--accent) 70%, transparent);
-  transform: rotate(-6deg);
-}
-
-.ai-orb-chip {
-  position: absolute;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 6px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--panel-solid);
-  color: var(--muted);
-  font-size: 9.5px;
-  font-weight: 650;
-  box-shadow: var(--shadow-soft);
-  white-space: nowrap;
-}
-
-.ai-orb-chip .icon { color: var(--accent); }
-.ai-orb-chip.one { top: 20px; right: 0; }
-.ai-orb-chip.two { bottom: 34px; left: 0; }
-.ai-orb-chip.three { bottom: 4px; right: 12px; }
-
-@keyframes ai-spin {
-  to { transform: rotate(360deg); }
-}
-
-.ai-feature-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 14px;
-}
-
-.ai-feature {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  padding: 16px;
-}
-
-.ai-feature-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.ai-feature h3 { font-size: 12.5px; font-weight: 800; }
-.ai-feature p { font-size: 10.5px; color: var(--muted); line-height: 1.9; }
-
-.ai-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 310px;
-  gap: 14px;
-  align-items: start;
-}
-
-.ai-chat-card {
-  padding: 0;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  min-height: 560px;
-}
-
-.ai-chat-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--border);
-  background: linear-gradient(90deg, var(--accent-soft), transparent 65%);
-}
-
-.ai-chat-title {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-width: 0;
-}
-
-.ai-chat-avatar {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  color: #fff;
-  box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--accent) 70%, transparent);
-}
-
-.ai-chat-title strong { display: block; font-size: 12.5px; font-weight: 800; }
-.ai-chat-title span {
-  display: block;
-  font-size: 9.5px;
-  color: var(--muted-2);
-  direction: ltr;
-  text-align: right;
-  max-width: 330px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ai-chat-tools { gap: 2px; flex-shrink: 0; }
-
-.ai-messages {
-  flex: 1;
-  min-height: 380px;
-  max-height: calc(100vh - 380px);
-  overflow-y: auto;
-  padding: 18px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  scrollbar-width: thin;
-}
-
-.ai-msg {
-  display: flex;
-  gap: 9px;
-  align-items: flex-start;
-}
-
-.ai-msg.user { flex-direction: row-reverse; }
-
-.ai-msg-avatar {
-  width: 30px;
-  height: 30px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  font-size: 11px;
-  font-weight: 800;
-  background: var(--panel-soft);
-  border: 1px solid var(--border);
-  color: var(--text);
-}
-
-.ai-msg.assistant .ai-msg-avatar {
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  border-color: transparent;
-  color: #fff;
-}
-
-.ai-msg-body {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-  max-width: min(78%, 680px);
-}
-
-.ai-msg.user .ai-msg-body { align-items: flex-end; }
-
-.ai-bubble {
-  padding: 10px 13px;
-  border-radius: 16px;
-  border-top-right-radius: 6px;
-  border: 1px solid var(--border);
-  background: var(--panel-soft);
-  font-size: 12px;
-  line-height: 2;
-  word-break: break-word;
-}
-
-.ai-msg.user .ai-bubble {
-  border-color: transparent;
-  border-top-right-radius: 16px;
-  border-top-left-radius: 6px;
-  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 62%, var(--accent-2)));
-  color: #fff;
-  box-shadow: 0 10px 24px -16px color-mix(in srgb, var(--accent) 80%, transparent);
-}
-
-.ai-msg.error .ai-bubble {
-  border-color: rgba(251, 113, 133, .28);
-  background: rgba(251, 113, 133, .08);
-  color: var(--text);
-}
-
-.ai-msg-time { font-size: 9px; color: var(--muted-2); }
-
-.ai-changes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
-.ai-change {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 7px;
-  border-radius: 7px;
-  border: 1px solid rgba(52, 211, 153, .18);
-  background: rgba(52, 211, 153, .08);
-  color: var(--success);
-  font-size: 9.5px;
-  line-height: 1.8;
-}
-
-.ai-warnings { display: flex; flex-direction: column; gap: 4px; }
-.ai-warnings span {
-  display: flex;
-  gap: 4px;
-  color: var(--warn);
-  font-size: 9.5px;
-  line-height: 1.8;
-}
-
-.ai-plan-box {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--border));
-  background: linear-gradient(135deg, var(--accent-soft), rgba(45, 212, 191, .04));
-}
-
-.ai-plan-box-head {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex-wrap: wrap;
-}
-
-.ai-plan-box-icon { color: var(--accent); display: inline-flex; }
-.ai-plan-box-head strong { font-size: 11.5px; font-weight: 800; }
-.ai-plan-box-head .badge { margin-inline-start: auto; }
-.ai-plan-box > p { font-size: 10px; color: var(--muted); line-height: 1.9; }
-
-.ai-plan-items { display: flex; flex-direction: column; gap: 1px; }
-
-.ai-plan-item {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 3px;
-  border-bottom: 1px dashed var(--border);
-}
-
-.ai-plan-item:last-child { border-bottom: none; }
-.ai-plan-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 2px;
-  background: var(--c);
-  flex-shrink: 0;
-}
-
-.ai-plan-item-main { flex: 1; min-width: 0; }
-.ai-plan-item-main strong { display: block; font-size: 10.5px; font-weight: 700; }
-.ai-plan-item-main span {
-  display: block;
-  font-size: 9px;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.ai-chat-empty {
-  margin: auto;
-  padding: 30px 12px;
-  max-width: 400px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-
-.ai-empty-icon {
-  width: 62px;
-  height: 62px;
-  border-radius: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.ai-chat-empty h3 { font-size: 13.5px; font-weight: 800; }
-.ai-chat-empty p { font-size: 10.5px; color: var(--muted); line-height: 1.95; }
-
-.ai-typing-bubble {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 56px;
-  min-height: 38px;
-}
-
-.ai-typing-bubble span {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--accent);
-  animation: ai-bounce 1s infinite ease-in-out;
-}
-
-.ai-typing-bubble span:nth-child(2) { animation-delay: .14s; }
-.ai-typing-bubble span:nth-child(3) { animation-delay: .28s; }
-
-@keyframes ai-bounce {
-  0%, 60%, 100% { transform: translateY(0); opacity: .45; }
-  30% { transform: translateY(-4px); opacity: 1; }
-}
-
-.ai-quick {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding: 9px 14px 0;
-  border-top: 1px solid var(--border);
-  scrollbar-width: thin;
-}
-
-.ai-quick .chip { flex-shrink: 0; font-size: 9.5px; }
-
-.ai-composer {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  padding: 10px 14px 14px;
-}
-
-.ai-composer .textarea {
-  flex: 1;
-  min-height: 48px;
-  max-height: 140px;
-  resize: none;
-  padding: 11px 12px;
-  line-height: 1.9;
-}
-
-.ai-composer .btn { height: 44px; flex-shrink: 0; }
-.ai-composer .btn:disabled { opacity: .6; cursor: wait; }
-
-.ai-side {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  position: sticky;
-  top: 0;
-}
-
-.ai-side-card { padding: 15px; }
-.ai-side-card .section-head { margin-bottom: 8px; }
-.ai-side-card .section-head h2 { font-size: 12px; }
-.ai-side-card .section-head p { font-size: 9.5px; }
-
-.ai-context-list { display: flex; flex-direction: column; }
-
-.ai-context-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 7px 2px;
-  border-bottom: 1px dashed var(--border);
-  font-size: 10.5px;
-}
-
-.ai-context-row:last-child { border-bottom: none; }
-.ai-context-row span { color: var(--muted); }
-.ai-context-row strong { font-weight: 750; font-size: 11px; text-align: left; }
-.ai-context-row strong small { font-size: 8.5px; color: var(--muted-2); font-weight: 500; }
-.ai-context-row.tone-green strong { color: var(--success); }
-.ai-context-row.tone-rose strong { color: var(--danger); }
-
-.ai-context-note {
-  display: flex;
-  gap: 5px;
-  margin-top: 8px;
-  color: var(--muted-2);
-  font-size: 9px;
-  line-height: 1.85;
-}
-
-.ai-context-note .icon { flex-shrink: 0; margin-top: 2px; color: var(--accent); }
-
-.ai-side-plan { padding: 9px 0; border-top: 1px solid var(--border); }
-.ai-side-plan:first-of-type { border-top: none; padding-top: 2px; }
-
-.ai-side-plan-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.ai-side-plan-head strong { display: block; font-size: 10.5px; font-weight: 750; line-height: 1.7; }
-.ai-side-plan-head span { display: block; font-size: 8.5px; color: var(--muted-2); }
-.ai-side-plan > p { font-size: 9.5px; color: var(--muted); line-height: 1.85; margin: 4px 0 2px; }
-
-.ai-side-empty {
-  display: flex;
-  gap: 5px;
-  color: var(--muted);
-  font-size: 10px;
-  line-height: 1.9;
-}
-
-.ai-tip-card { display: flex; align-items: flex-start; gap: 9px; }
-
-.ai-tip-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.ai-tip-card strong { display: block; font-size: 10.5px; font-weight: 750; }
-.ai-tip-card p { font-size: 9.5px; color: var(--muted); line-height: 1.9; margin-top: 2px; }
-
-/* ------------------------------ AI config -------------------------------- */
-
-.ai-config-form { gap: 14px; }
-
-.ai-config-note {
-  display: flex;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--accent-soft);
-  color: var(--muted);
-  font-size: 10px;
-  line-height: 1.9;
-}
-
-.ai-config-note .icon { flex-shrink: 0; margin-top: 2px; color: var(--accent); }
-
-.ai-key-row { display: flex; gap: 6px; }
-.ai-key-row .input { flex: 1; }
-.ai-enabled-toggle { align-self: flex-start; }
-.ai-test-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.ai-test-status { font-size: 10px; color: var(--muted); line-height: 1.8; }
-.ai-test-status.is-ok { color: var(--success); }
-.ai-test-status.is-error { color: var(--danger); }
-.ai-test-status.is-pending { color: var(--accent); }
-
-/* --------------------------------- users --------------------------------- */
-
-.users-list { display: flex; flex-direction: column; gap: 6px; }
-
-.user-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 11px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--panel-soft);
-}
-
-.user-row.active {
-  border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
-  background: linear-gradient(90deg, var(--accent-soft), transparent 85%);
-}
-
-.user-avatar {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  color: #fff;
-  font-size: 14px;
-  font-weight: 800;
-}
-
-.user-info { flex: 1; min-width: 0; }
-.user-info strong { display: block; font-size: 12px; font-weight: 750; }
-.user-info span {
-  display: block;
-  font-size: 9.5px;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.user-actions { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
-.user-active-dot {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--success);
-  margin-inline-start: 3px;
-  vertical-align: middle;
-}
-
-.aside-account {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px dashed var(--border);
-}
-
-@media (max-width: 1180px) {
-  .ai-layout { grid-template-columns: minmax(0, 1fr) 280px; }
-  .ai-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-@media (max-width: 980px) {
-  .ai-layout { grid-template-columns: 1fr; }
-  .ai-side { position: static; display: grid; grid-template-columns: 1fr 1fr; }
-  .ai-side .ai-tip-card { grid-column: 1 / -1; }
-  .ai-hero { grid-template-columns: 1fr; }
-  .ai-hero-orb { min-height: 190px; order: -1; }
-  .ai-chat-card { min-height: 0; }
-  .ai-messages { max-height: none; }
-}
-
-@media (max-width: 620px) {
-  .ai-feature-grid { grid-template-columns: 1fr; }
-  .ai-side { grid-template-columns: 1fr; }
-  .ai-hero { padding: 20px; }
-  .ai-hero h2 { font-size: 22px; }
-  .ai-msg-body { max-width: 88%; }
-  .ai-composer { flex-direction: column; align-items: stretch; }
-  .ai-composer .btn { width: 100%; }
-  .ai-chat-title span { max-width: 180px; }
-  .user-row { flex-wrap: wrap; }
+.user-row { flex-wrap: wrap; }
   .user-actions { width: 100%; justify-content: flex-end; }
 }
 
@@ -2647,6 +2041,20 @@ kbd {
     return escapeHtml(value).replace(/`/g, '&#96;');
   }
 
+  /* رنگ درس باید هگز شش‌رقمی باشد؛ هر چیز دیگری در درج style خطر تزریق دارد. */
+  function safeColor(value) {
+    return /^#[0-9a-fA-F]{6}$/.test(String(value || '')) ? value : '#8b5cf6';
+  }
+
+  /* ارقام فارسی/عربی به لاتین — برای ورودی‌های عددی که کاربر با صفحه‌کلید فارسی پر می‌کند. */
+  function toLatinDigits(value) {
+    return String(value ?? '')
+      .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+      .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+      .replace(/٫/g, '.')
+      .replace(/،/g, ',');
+  }
+
   function clamp(n, min, max) {
     return Math.min(max, Math.max(min, n));
   }
@@ -2770,24 +2178,27 @@ kbd {
         pomodoro: { ...base.settings.pomodoro, ...((raw.settings || {}).pomodoro || {}) }
       },
       subjects: Array.isArray(raw.subjects) && raw.subjects.length
-        ? raw.subjects.map((s, i) => {
-            const level = Number(s.strength);
-            return {
-              id: s.id || uid('s'),
-              name: s.name || 'درس',
-              color: s.color || SUBJECT_COLORS[i % SUBJECT_COLORS.length],
-              strength: Number.isInteger(level) && level >= 1 && level <= 5 ? level : null,
-              custom: Boolean(s.custom)
-            };
-          })
+        ? raw.subjects
+            .filter((s) => s && typeof s === 'object')
+            .map((s, i) => {
+              const level = Number(s.strength);
+              return {
+                id: s.id || uid('s'),
+                name: typeof s.name === 'string' && s.name.trim() ? s.name.trim().slice(0, 40) : 'درس',
+                color: safeColor(s.color) === s.color && s.color ? s.color : SUBJECT_COLORS[i % SUBJECT_COLORS.length],
+                strength: Number.isInteger(level) && level >= 1 && level <= 5 ? level : null,
+                custom: Boolean(s.custom)
+              };
+            })
         : base.subjects,
       schedule: { ...base.schedule, ...(raw.schedule || {}) },
-      homework: Array.isArray(raw.homework) ? raw.homework : [],
-      exams: Array.isArray(raw.exams) ? raw.exams : [],
-      manualGrades: Array.isArray(raw.manualGrades) ? raw.manualGrades : [],
-      pomodoroSessions: Array.isArray(raw.pomodoroSessions) ? raw.pomodoroSessions : []
+      homework: (Array.isArray(raw.homework) ? raw.homework : []).filter((h) => h && typeof h === 'object'),
+      exams: (Array.isArray(raw.exams) ? raw.exams : []).filter((e) => e && typeof e === 'object'),
+      manualGrades: (Array.isArray(raw.manualGrades) ? raw.manualGrades : []).filter((g) => g && typeof g === 'object'),
+      pomodoroSessions: (Array.isArray(raw.pomodoroSessions) ? raw.pomodoroSessions : []).filter((p) => p && typeof p === 'object')
     };    DAYS.forEach((d) => {
       if (!Array.isArray(state.schedule[d.key])) state.schedule[d.key] = [];
+      state.schedule[d.key] = state.schedule[d.key].filter((p) => p && typeof p === 'object');
     });
 
     state.settings.weekDays = Array.isArray(state.settings.weekDays) && state.settings.weekDays.length
@@ -2800,6 +2211,7 @@ kbd {
     state.settings.maxGrade = clamp(Number(state.settings.maxGrade) || 20, 1, 100);
 
     state.homework = state.homework.map((hw) => {
+      if (!hw || typeof hw !== 'object') return null;
       const due = { ...(hw.due || { mode: 'auto' }) };
       if (due.date && !isISODate(due.date)) {
         if (due.mode === 'manual') due.mode = 'auto';
@@ -2815,7 +2227,9 @@ kbd {
     state.exams = state.exams.map((exam) => ({
       ...exam,
       id: exam.id || uid('ex'),
-      date: isISODate(exam.date) ? exam.date : todayISO()
+      title: typeof exam.title === 'string' ? exam.title.slice(0, 120) : 'امتحان',
+      date: isISODate(exam.date) ? exam.date : todayISO(),
+      score: typeof exam.score === 'number' && Number.isFinite(exam.score) ? exam.score : null
     }));
 
     state.manualGrades = state.manualGrades.map((grade) => ({
@@ -2823,6 +2237,8 @@ kbd {
       id: grade.id || uid('mg'),
       date: isISODate(grade.date) ? grade.date : todayISO()
     }));
+
+    state.homework = state.homework.filter(Boolean);
 
     state.pomodoroSessions = state.pomodoroSessions
       .filter((s) => s && typeof s === 'object')
@@ -2893,18 +2309,14 @@ kbd {
       const periods = state.schedule[dayKey] || [];
       for (const period of periods) {
         if (resolveSubject(state, period, iso) !== subjectId) continue;
-        const end = period.end || '23:59';
-        const dt = new Date(`${iso}T${end}:00`);
-        if (dt.getTime() > from.getTime()) {
-          return {
-            date: iso,
-            dayKey,
-            period,
-            periodIndex: periods.indexOf(period),
-            time: end,
-            auto: true
-          };
-        }
+        return {
+          date: iso,
+          dayKey,
+          period,
+          periodIndex: periods.indexOf(period),
+          time: period.end || '23:59',
+          auto: true
+        };
       }
     }
     return null;
@@ -3201,6 +2613,8 @@ kbd {
     formatDateTime,
     escapeHtml,
     escapeAttr,
+    safeColor,
+    toLatinDigits,
     clamp,
     average,
     normalizeText,
@@ -3299,6 +2713,14 @@ kbd {
     return { schema: SCHEMA, activeUserId: user.id, users: [user] };
   }
 
+  function savedOrBroken(kind, error) {
+    try {
+      const raw = localStorage.getItem('darsnameh-data');
+      if (raw) return raw;
+    } catch (readError) { console.error('unreadable storage', readError); }
+    return null;
+  }
+
   const store = {
     state: null,
     ready: false,
@@ -3309,11 +2731,20 @@ kbd {
 
     async init() {
       let raw = null;
+      let broken = null;
       try {
         const saved = localStorage.getItem('darsnameh-data');
         raw = saved ? JSON.parse(saved) : null;
       } catch (error) {
+        broken = savedOrBroken('parse', error);
         console.error('failed to load data', error);
+      }
+
+      if (broken) {
+        // دادهٔ خراب: نسخهٔ خام برای امکان بازیابی نگه داشته می‌شود و فقط با
+        // تأیید کاربر روی دادهٔ تازه نوشته می‌شود.
+        this.corruptedBackup = broken;
+        raw = null;
       }
 
       const envelope = normalizeEnvelope(raw);
@@ -3321,8 +2752,70 @@ kbd {
       this.activeUserId = envelope.activeUserId;
       this.state = this.users.find((user) => user.id === this.activeUserId).data;
       this.ready = true;
-      this.persist(true);
+      if (!broken) this.persist(true);
+      this.watchStorage();
+      this.watchUnload();
       return this.state;
+    },
+
+    /* بازیابی رشتهٔ خام خراب (برای دکمهٔ بازیابی در صفحهٔ خطا/تنظیمات) */
+    restoreCorrupted() {
+      const raw = this.corruptedBackup;
+      if (!raw) return false;
+      try {
+        localStorage.setItem('darsnameh-corrupted', raw);
+        return true;
+      } catch (error) {
+        console.error('could not keep corrupted data', error);
+        return false;
+      }
+    },
+    discardCorrupted() {
+      // فقط پرچم درون حافظه پاک می‌شود؛ رشتهٔ خام نگه‌داری‌شده در
+      // darsnameh-corrupted برای بازیابی دستی باقی می‌ماند.
+      this.corruptedBackup = null;
+    },
+
+    /* F-06: تب‌های دیگر را همگام نگه می‌دارد؛ نوشتنِ تبِ عقب‌افتاده رد می‌شود. */
+    watchStorage() {
+      if (this._storageBound) return;
+      this._storageBound = true;
+      window.addEventListener('storage', (event) => {
+        if (event.key !== 'darsnameh-data' || !event.newValue) return;
+        let fresh = null;
+        try { fresh = JSON.parse(event.newValue); } catch { return; }
+        if (!fresh || typeof fresh !== 'object') return;
+        const current = this._envelope();
+        if (JSON.stringify(current) === event.newValue) return;
+        if (this._dirty) {
+          // این تب تغییرات ذخیره‌نشده دارد؛ نوشتن روی نسخهٔ تازه رد می‌شود.
+          this._conflicted = true;
+          App.ui?.toast('در تب دیگری داده تغییر کرد؛ تغییرات این تب ذخیره نمی‌شود. تب را ببند و از تب دیگر ادامه بده.', 'error', 8000);
+          return;
+        }
+        const envelope = normalizeEnvelope(fresh);
+        this.users = envelope.users;
+        this.activeUserId = envelope.activeUserId;
+        this.state = this.users.find((user) => user.id === this.activeUserId).data;
+        this.emit('replace');
+      });
+    },
+
+    /* F-18: در بسته‌شدن/مخفی‌شدن صفحه، نوشتنِ عقب‌افتاده بی‌درنگ انجام شود.
+       فقط وقتی می‌نویسیم که تغییر ذخیره‌نشده وجود دارد؛ وگرنه نوشتنِ دوبارهٔ
+       وضعیت حافظه، تغییرات بیرونی localStorage را نیز بازنویسی می‌کند. */
+    watchUnload() {
+      if (this._unloadBound) return;
+      this._unloadBound = true;
+      const flush = () => {
+        clearTimeout(this._saveTimer);
+        if (!this._dirty) return;
+        try { this.persist(true); } catch (error) { console.error('save on unload failed', error); }
+      };
+      window.addEventListener('pagehide', flush);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') flush();
+      });
     },
 
     activeUser() {
@@ -3388,12 +2881,31 @@ kbd {
 
     importSnapshot(raw) {
       const envelope = normalizeEnvelope(raw);
+      const active = envelope.users.find((user) => user.id === envelope.activeUserId) || envelope.users[0];
+      if (!active || !active.data || typeof active.data !== 'object') {
+        return { ok: false, error: 'ساختار فایل پشتیبان معتبر نیست.' };
+      }
+      // پیش از بازنویسی، نسخهٔ پشتیبان دادهٔ فعلی نگه داشته می‌شود.
+      try {
+        localStorage.setItem('darsnameh-backup', localStorage.getItem('darsnameh-data') || '');
+      } catch (error) { console.warn('pre-import backup failed', error); }
       this.users = envelope.users;
       this.activeUserId = envelope.activeUserId;
-      this.state = this.users.find((user) => user.id === this.activeUserId).data;
-      this.persist(true);
+      this.state = active.data;
+      const saved = this.persist(true);
+      if (!saved) {
+        // بازگرداندن وضعیت قبلی در صورت شکست نوشتن
+        try {
+          const rollback = JSON.parse(localStorage.getItem('darsnameh-backup'));
+          const envelope2 = normalizeEnvelope(rollback);
+          this.users = envelope2.users;
+          this.activeUserId = envelope2.activeUserId;
+          this.state = envelope2.users.find((user) => user.id === this.activeUserId).data;
+        } catch (error) { console.error('rollback failed', error); }
+        return { ok: false, error: 'ذخیرهٔ دادهٔ واردشده ناموفق بود؛ دادهٔ قبلی دست‌نخورده ماند.' };
+      }
       this.emit('replace');
-      return this.state;
+      return { ok: true, state: this.state };
     },
 
     subscribe(listener) {
@@ -3404,19 +2916,27 @@ kbd {
     },
 
     emit(reason = 'update') {
-      this.listeners.forEach((listener) => {
-        try {
-          listener(this.state, reason);
-        } catch (error) {
-          console.error('store listener failed', error);
-        }
+      // F-10: چند تغییر پشت‌سرهم در یک رندر جمع می‌شود؛ رندر در فریم بعدی
+      // انیمیشن انجام می‌شود تا صفحه زیر دست کاربر بازسازی نشود.
+      if (this._emitScheduled) return;
+      this._emitScheduled = true;
+      requestAnimationFrame(() => {
+        this._emitScheduled = false;
+        this.listeners.forEach((listener) => {
+          try {
+            listener(this.state, reason);
+          } catch (error) {
+            console.error('store listener failed', error);
+          }
+        });
       });
     },
 
     update(mutator) {
       mutator(this.state);
-      this.persist();
+      const saved = this.persist();
       this.emit();
+      return saved;
     },
 
     replace(nextState) {
@@ -3449,18 +2969,27 @@ kbd {
 
     persist(immediate = false) {
       this._syncActiveName();
+      if (this._conflicted) return false;
       const write = () => {
         const snapshot = deepClone(this._envelope());
         try {
           localStorage.setItem('darsnameh-data', JSON.stringify(snapshot));
+          this._dirty = false;
+          this.lastSaveOk = true;
+          return true;
         } catch (error) {
           console.error('save failed (storage full?)', error);
+          this.lastSaveOk = false;
+          App.ui?.toast('ذخیره‌سازی ناموفق بود (حافظهٔ مرورگر پر است). از تنظیمات خروجی JSON بگیر.', 'error', 6000);
+          return false;
         }
       };
 
       clearTimeout(this._saveTimer);
-      if (immediate) write();
-      else this._saveTimer = setTimeout(write, 250);
+      this._dirty = true;
+      if (immediate) return write();
+      this._saveTimer = setTimeout(write, 250);
+      return true;
     }
   };
 
@@ -3539,17 +3068,20 @@ kbd {
     return `<svg class="icon ${className}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
   }
 
+  let logoSeq = 0;
   function logo(size = 40) {
+    // F-20: شناسهٔ گرادیان برای هر نمونهٔ لوگو یکتاست تا سند دو id یکسان نداشته باشد.
+    const gid = `lg-brand-${(logoSeq += 1)}`;
     return `<svg class="brand-mark" width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
       <defs>
-        <linearGradient id="lg-brand" x1="6" y1="4" x2="42" y2="46" gradientUnits="userSpaceOnUse">
+        <linearGradient id="${gid}" x1="6" y1="4" x2="42" y2="46" gradientUnits="userSpaceOnUse">
           <stop stop-color="#a78bfa"/><stop offset="1" stop-color="#2dd4bf"/>
         </linearGradient>
       </defs>
-      <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#lg-brand)" opacity=".16"/>
-      <path d="M13 12.5h13.5a5 5 0 0 1 5 5V36a4 4 0 0 0-4-4H13z" stroke="url(#lg-brand)" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M13 12.5v19.5" stroke="url(#lg-brand)" stroke-width="2.4" stroke-linecap="round"/>
-      <path d="m21 19 1.5 3.4 3.5.4-2.6 2.4.7 3.5-3.1-1.8-3.1 1.8.7-3.5-2.6-2.4 3.5-.4z" fill="url(#lg-brand)"/>
+      <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#${gid})" opacity=".16"/>
+      <path d="M13 12.5h13.5a5 5 0 0 1 5 5V36a4 4 0 0 0-4-4H13z" stroke="url(#${gid})" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M13 12.5v19.5" stroke="url(#${gid})" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="m21 19 1.5 3.4 3.5.4-2.6 2.4.7 3.5-3.1-1.8-3.1 1.8.7-3.5-2.6-2.4 3.5-.4z" fill="url(#${gid})"/>
     </svg>`;
   }
 
@@ -3606,6 +3138,8 @@ kbd {
 
     const backdrop = document.createElement('div');
     backdrop.className = 'modal-backdrop';
+    // F-09: عنصری که پنجره از آن باز شده، برای بازگرداندن فوکوس نگه داشته می‌شود.
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     backdrop.innerHTML = `
       <div class="modal modal-${size}" role="dialog" aria-modal="true" aria-label="${u.escapeAttr(title)}">
         <div class="modal-head">
@@ -3631,15 +3165,33 @@ kbd {
       closed = true;
       backdrop.classList.add('closing');
       document.removeEventListener('keydown', onKey);
+      // F-08: این پنجره دیگر بالای پشته نیست.
+      App.ui._modalStack = App.ui._modalStack.filter((item) => item !== backdrop);
       setTimeout(() => {
         backdrop.remove();
         if (!document.querySelector('.modal-backdrop')) document.body.classList.remove('modal-open');
       }, 160);
       if (onClose) onClose(result);
+      // F-09: فوکوس پس از بسته شدن روی عنصر معادلِ بازکننده برگردد.
+      setTimeout(() => {
+        if (document.querySelector('.modal-backdrop')) return;
+        if (opener && document.contains(opener)) {
+          opener.focus({ preventScroll: true });
+        } else if (opener?.dataset?.focusAfter) {
+          const next = document.querySelector(opener.dataset.focusAfter)
+            || document.querySelector('[data-page="' + (App.view?.page || 'home') + '"]');
+          next?.focus({ preventScroll: true });
+        } else {
+          const nav = document.querySelector('.nav-item.active') || document.querySelector('.nav-item');
+          nav?.focus({ preventScroll: true });
+        }
+      }, 200);
     };
 
     const onKey = (event) => {
       if (event.key === 'Escape') {
+        // F-08: فقط بالاترین پنجرهٔ باز، به Esc پاسخ می‌دهد.
+        if (App.ui._modalStack[App.ui._modalStack.length - 1] !== backdrop) return;
         event.preventDefault();
         close();
       }
@@ -3652,6 +3204,8 @@ kbd {
       });
     }
     document.addEventListener('keydown', onKey);
+    App.ui._modalStack = App.ui._modalStack || [];
+    App.ui._modalStack.push(backdrop);
 
     requestAnimationFrame(() => backdrop.classList.add('open'));
     setTimeout(() => {
@@ -3693,7 +3247,8 @@ kbd {
           });
         }
       });
-      modal.el.querySelector('[data-confirm]').focus();
+      // F-09: برای عمل مخرب، فوکوس اولیه روی دکمهٔ امن («انصراف») است.
+      modal.el.querySelector(danger ? '[data-cancel]' : '[data-confirm]').focus();
     });
   }
 
@@ -3797,7 +3352,7 @@ kbd {
   function subjectChip(state, subjectId, extra = '') {
     const subject = u.subjectById(state, subjectId);
     if (!subject) return `<span class="subject-chip is-empty">بدون درس</span>`;
-    return `<span class="subject-chip" style="--c:${subject.color}"><i></i>${u.escapeHtml(subject.name)}${extra ? `<small>${extra}</small>` : ''}</span>`;
+    return `<span class="subject-chip" style="--c:${u.safeColor(subject.color)}"><i></i>${u.escapeHtml(subject.name)}${extra ? `<small>${extra}</small>` : ''}</span>`;
   }
 
   function formatScore(score, max = 20) {
@@ -4391,7 +3946,7 @@ kbd {
         <div class="form-row">
           <div class="field">
             <label for="grade-score">نمره (از ${u.toFa(max)}) <span class="req">*</span></label>
-            <input class="input" id="grade-score" name="score" type="number" min="0" max="${max}" step="0.25" required
+            <input class="input" id="grade-score" name="score" type="text" inputmode="decimal" required
               placeholder="۱۸٫۵" value="${g.score ?? ''}">
           </div>
           <div class="field">
@@ -4421,14 +3976,22 @@ kbd {
           event.preventDefault();
           const subjectId = form.elements.subjectId.value;
           const title = u.normalizeText(form.elements.title.value);
-          const score = Number(form.elements.score.value);
+          // F-21/F-22: ارقام فارسی/عربی به لاتین تبدیل و با پیام خود برنامه اعتبارسنجی می‌شود.
+          const scoreInput = form.elements.score;
+          const rawScore = u.toLatinDigits(scoreInput.value.trim());
+          const score = Number(rawScore);
           if (!subjectId || !title) {
             ui.toast('درس و عنوان نمره را کامل کن.', 'error');
             return;
           }
-          if (Number.isNaN(score) || score < 0 || score > max) {
-            ui.toast(`نمره باید بین ۰ و ${u.toFa(max)} باشد.`, 'error');
-            form.elements.score.focus();
+          if (rawScore === '' || Number.isNaN(score) || score < 0 || score > max) {
+            ui.toast(`نمره باید عددی بین ۰ و ${u.toFa(max)} باشد.`, 'error');
+            scoreInput.focus();
+            return;
+          }
+          if (Math.round(score * 100) / 100 !== Math.round(score * 4) / 4) {
+            ui.toast('نمره باید مضربی از ۰٫۲۵ باشد (مثلاً ۱۸ یا ۱۸٫۲۵).', 'error');
+            scoreInput.focus();
             return;
           }
 
@@ -4805,7 +4368,7 @@ kbd {
                   const subject = u.subjectById(state, sid);
                   if (!subject) return '';
                   return `
-                    <label class="rotation-option ${current === sid ? 'selected' : ''}" style="--c:${subject.color}">
+                    <label class="rotation-option ${current === sid ? 'selected' : ''}" style="--c:${u.safeColor(subject.color)}">
                       <input type="radio" name="rot-${period.id}" value="${u.escapeAttr(sid)}" ${current === sid ? 'checked' : ''}>
                       <span class="dot"></span>${u.escapeHtml(subject.name)}
                     </label>
@@ -4987,7 +4550,7 @@ kbd {
           <div class="task-main">
             <div class="task-title">${u.escapeHtml(hw.title)}</div>
             <div class="task-meta-row">
-              ${subject ? `<span class="subject-chip" style="--c:${subject.color}"><i></i>${u.escapeHtml(subject.name)}</span>` : ''}
+              ${subject ? `<span class="subject-chip" style="--c:${u.safeColor(subject.color)}"><i></i>${u.escapeHtml(subject.name)}</span>` : ''}
               <span>${icon('clock', 12)} ${u.escapeHtml(u.dueLabel(state, hw))}</span>
               ${overdue ? '<span class="badge badge-danger">معوق</span>' : ''}
               ${due?.auto ? '<span class="badge badge-muted">مهلت خودکار</span>' : ''}
@@ -5019,7 +4582,7 @@ kbd {
           <div class="exam-info">
             <strong>${u.escapeHtml(exam.title)}</strong>
             <span>
-              ${subject ? `<span class="subject-chip" style="--c:${subject.color}"><i></i>${u.escapeHtml(subject.name)}</span>` : ''}
+              ${subject ? `<span class="subject-chip" style="--c:${u.safeColor(subject.color)}"><i></i>${u.escapeHtml(subject.name)}</span>` : ''}
               ${u.faDate(exam.date, { weekday: 'long' })}
             </span>
           </div>
@@ -5045,7 +4608,7 @@ kbd {
           return `
             <div class="strength-bar-row">
               <div class="strength-bar-top">
-                <strong style="--c:${s.color}"><i></i>${u.escapeHtml(s.name)}</strong>
+                <strong style="--c:${u.safeColor(s.color)}"><i></i>${u.escapeHtml(s.name)}</strong>
                 <span class="badge badge-strength" style="--tone:${meta.color}">${meta.label}</span>
               </div>
               <div class="strength-track"><span style="width:${s.strength * 20}%;--tone:${meta.color}"></span></div>
@@ -5112,7 +4675,7 @@ kbd {
         <span class="home-study-label">زمان مطالعهٔ امروز:</span>
         ${todayBySubject.length
           ? todayBySubject.map(({ subject, minutes }) => `
-              <span class="home-study-chip" style="--c:${subject.color}">
+              <span class="home-study-chip" style="--c:${u.safeColor(subject.color)}">
                 <i></i>${u.escapeHtml(subject.name)} <strong>${u.toFa(minutes)}</strong> دقیقه
               </span>
             `).join('')
@@ -5174,7 +4737,7 @@ kbd {
     const nextCard = next && nextSubject ? `
       <div class="hero-next">
         <div class="hero-next-label">${icon(next.current ? 'zap' : 'clock', 14)} ${next.current ? 'همین حالا در کلاس' : 'زنگ بعدی'}</div>
-        <div class="hero-next-subject" style="--c:${nextSubject.color}"><i></i>${u.escapeHtml(nextSubject.name)}</div>
+        <div class="hero-next-subject" style="--c:${u.safeColor(nextSubject.color)}"><i></i>${u.escapeHtml(nextSubject.name)}</div>
         <div class="hero-next-time">${icon('calendar', 13)} ${u.faDate(next.date, { weekday: 'long' })} • زنگ ${u.toFa(next.index + 1)}</div>
         <div class="hero-next-time">${icon('clock', 13)} ${u.formatTime(next.period.start)} تا ${u.formatTime(next.period.end)}</div>
         <div class="mini-progress"><span style="width:${Math.min(100, ((next.index + 1) / Math.max(1, resolvedPeriods(state, next.date).length)) * 100)}%"></span></div>
@@ -5284,7 +4847,7 @@ kbd {
           target.done = !target.done;
           target.doneAt = target.done ? new Date().toISOString() : null;
         });
-        ui.toast(hw.done ? 'تکلیف به حالت انجام‌نشده برگشت.' : 'آفرین! یک کار دیگر تمام شد.', hw.done ? 'info' : 'success');
+        ui.toast(hw.done ? 'آفرین! یک کار دیگر تمام شد.' : 'تکلیف به حالت انجام‌نشده برگشت.', hw.done ? 'success' : 'info');
       });
     });
 
@@ -5341,7 +4904,7 @@ kbd {
   function renderCell(state, dayKey, period, index, studyTotals = new Map()) {
     const currentId = period.rotating ? u.rotatingCurrentSubject(state, period) : period.subjectId;
     const subject = u.subjectById(state, currentId);
-    const color = subject?.color || 'var(--muted-2)';
+    const color = subject ? u.safeColor(subject.color) : 'var(--muted-2)';
     const studyMinutes = studyTotals.get(currentId) || 0;
     return `
       <button type="button" class="tt-cell ${subject ? 'filled' : 'empty'} ${period.rotating ? 'rotating' : ''}"
@@ -5440,7 +5003,7 @@ kbd {
           <div class="schedule-study-grid">
             ${rows.map(({ subject, minutes }) => `
               <div class="schedule-study-row">
-                <span class="schedule-study-name"><i style="--c:${subject.color}"></i>${u.escapeHtml(subject.name)}</span>
+                <span class="schedule-study-name"><i style="--c:${u.safeColor(subject.color)}"></i>${u.escapeHtml(subject.name)}</span>
                 <span class="schedule-study-track"><span style="width:${minutes ? Math.max(5, Math.round((minutes / max) * 100)) : 0}%;--c:${subject.color}"></span></span>
                 <strong>${u.toFa(minutes)}<small>دقیقه</small></strong>
               </div>
@@ -5510,7 +5073,7 @@ kbd {
           </div>
           <div class="rotating-active">
             ${activeSlots.filter((s) => s.subject).map((s) => `
-              <span class="subject-chip" style="--c:${s.subject.color}" title="${u.DAY_BY_KEY[s.dayKey].label} • زنگ ${u.toFa(s.index + 1)}">
+              <span class="subject-chip" style="--c:${u.safeColor(s.subject.color)}" title="${u.DAY_BY_KEY[s.dayKey].label} • زنگ ${u.toFa(s.index + 1)}">
                 <i></i>${u.escapeHtml(s.subject.name)}
               </span>
             `).join('') || '<span class="tiny muted">در زنگ چرخشی، دو درس را انتخاب کن تا هر هفته جابه‌جا شوند.</span>'}
@@ -5607,7 +5170,7 @@ kbd {
         <div class="task-main">
           <div class="task-title">${u.escapeHtml(hw.title)}</div>
           <div class="task-meta-row">
-            ${subject ? `<span class="subject-chip" style="--c:${subject.color}"><i></i>${u.escapeHtml(subject.name)}</span>` : ''}
+            ${subject ? `<span class="subject-chip" style="--c:${u.safeColor(subject.color)}"><i></i>${u.escapeHtml(subject.name)}</span>` : ''}
             <span>${icon('clock', 12)} ${u.escapeHtml(u.dueLabel(state, hw))}</span>
             ${due?.auto ? '<span class="badge badge-muted">مهلت خودکار</span>' : '<span class="badge badge-muted">مهلت دستی</span>'}
             ${status === 'overdue' ? '<span class="badge badge-danger">معوق</span>' : ''}
@@ -5727,7 +5290,7 @@ kbd {
           target.done = !target.done;
           target.doneAt = target.done ? new Date().toISOString() : null;
         });
-        ui.toast(hw.done ? 'به حالت انجام‌نشده برگشت.' : 'آفرین! یک کار دیگر تمام شد.', hw.done ? 'info' : 'success');
+        ui.toast(hw.done ? 'آفرین! یک کار دیگر تمام شد.' : 'تکلیف به حالت انجام‌نشده برگشت.', hw.done ? 'success' : 'info');
       });
     });
 
@@ -5787,7 +5350,7 @@ kbd {
     if (index < 0) return '';
     const subjectId = u.resolveSubject(state, periods[index], exam.date);
     const subject = u.subjectById(state, subjectId);
-    return `زنگ ${u.toFa(index + 1)}${subject ? ` • ${subject.name}` : ''}`;
+    return `زنگ ${u.toFa(index + 1)}${subject ? ` • ${u.escapeHtml(subject.name)}` : ''}`;
   }
 
   function renderSchedulePicker(state) {
@@ -5809,8 +5372,8 @@ kbd {
                   const subjectId = u.resolveSubject(state, p, App.forms.nextDateForDay(dayKey));
                   const subject = u.subjectById(state, subjectId);
                   return `
-                    <button class="exam-slot ${subject ? '' : 'empty'}" data-exam-day="${dayKey}" data-exam-period="${p.id}" data-exam-subject="${subjectId || ''}" title="${subject ? `ثبت امتحان ${subject.name}` : 'ثبت امتحان'}">
-                      <span class="slot-name">${subject ? `<i style="--c:${subject.color}"></i>${u.escapeHtml(subject.name)}` : `زنگ ${u.toFa(i + 1)}`}</span>
+                    <button class="exam-slot ${subject ? '' : 'empty'}" data-exam-day="${dayKey}" data-exam-period="${p.id}" data-exam-subject="${subjectId || ''}" title="${subject ? `ثبت امتحان ${u.escapeAttr(subject.name)}` : 'ثبت امتحان'}">
+                      <span class="slot-name">${subject ? `<i style="--c:${u.safeColor(subject.color)}"></i>${u.escapeHtml(subject.name)}` : `زنگ ${u.toFa(i + 1)}`}</span>
                       <span class="slot-plus">${icon('plus', 12)}</span>
                     </button>
                   `;
@@ -5843,7 +5406,7 @@ kbd {
             ${hasScore ? `<span class="badge badge-accent">${u.faNumber(exam.score)} از ${u.toFa(state.settings.maxGrade)}</span>` : ''}
           </div>
           <div class="exam-row-meta">
-            ${subject ? `<span class="subject-chip" style="--c:${subject.color}"><i></i>${u.escapeHtml(subject.name)}</span>` : ''}
+            ${subject ? `<span class="subject-chip" style="--c:${u.safeColor(subject.color)}"><i></i>${u.escapeHtml(subject.name)}</span>` : ''}
             <span>${icon('calendar', 12)} ${u.faDate(exam.date, { weekday: 'long' })}</span>
             ${periodLabel ? `<span>${icon('clock', 12)} ${periodLabel}</span>` : ''}
             ${!past ? `<span class="countdown ${cd.cls === 'past' ? '' : cd.cls}">${cd.text}</span>` : ''}
@@ -5931,7 +5494,7 @@ kbd {
         if (!exam) return;
         const ok = await ui.confirm({
           title: 'حذف امتحان',
-          message: `«${exam.title}» حذف شود؟${exam.score !== null ? ' نمره ثبت‌شده این امتحان هم از معدل حذف می‌شود.' : ''}`,
+          message: `«${u.escapeHtml(exam.title)}» حذف شود؟${typeof exam.score === 'number' ? ' نمره ثبت‌شده این امتحان هم از معدل حذف می‌شود.' : ''}`,
           danger: true,
           confirmText: 'حذف کن'
         });
@@ -5960,6 +5523,13 @@ kbd {
 
   let typeFilter = 'all';
   let subjectFilter = 'all';
+
+  /* F-23: اگر درسِ فیلترشده حذف شده باشد، فیلتر به «همه» برمی‌گردد. */
+  function syncSubjectFilter(state) {
+    if (subjectFilter !== 'all' && !state.subjects.some((s) => s.id === subjectFilter)) {
+      subjectFilter = 'all';
+    }
+  }
 
   function homeworkStatusMeta(state, hw) {
     const status = u.homeworkStatus(state, hw);
@@ -6038,7 +5608,7 @@ kbd {
                 <tr>
                   <td><span class="type-pill ${row.type === 'homework' ? 'type-homework' : 'type-exam'}">${row.type === 'homework' ? icon('tasks', 11) + ' تکلیف' : icon('exam', 11) + ' امتحان'}</span></td>
                   <td class="cell-title" title="${u.escapeAttr(row.title)}${row.description ? ` — ${u.escapeAttr(row.description)}` : ''}">${u.escapeHtml(row.title)}</td>
-                  <td>${subject ? `<span class="subject-chip" style="--c:${subject.color}"><i></i>${u.escapeHtml(subject.name)}</span>` : '<span class="cell-muted">—</span>'}</td>
+                  <td>${subject ? `<span class="subject-chip" style="--c:${u.safeColor(subject.color)}"><i></i>${u.escapeHtml(subject.name)}</span>` : '<span class="cell-muted">—</span>'}</td>
                   <td class="cell-muted">${row.date ? `${u.faDate(row.date, { weekday: 'long' })}${row.time ? ` • ${u.formatTime(row.time)}` : ''}` : '—'}</td>
                   <td><span class="badge ${row.status.cls}">${row.status.label}</span></td>
                   <td>${ui.strengthBadge(row.strength)}</td>
@@ -6072,7 +5642,7 @@ kbd {
           return `
             <div class="strength-bar-row">
               <div class="strength-bar-top">
-                <strong style="--c:${s.color}"><i></i>${u.escapeHtml(s.name)}</strong>
+                <strong style="--c:${u.safeColor(s.color)}"><i></i>${u.escapeHtml(s.name)}</strong>
                 ${meta ? `<span class="badge badge-strength" style="--tone:${meta.color}">${meta.label}</span>` : '<span class="strength-empty">تعیین نشده</span>'}
               </div>
               <div class="strength-track">
@@ -6099,6 +5669,7 @@ kbd {
 
     const hwCount = rows.filter((r) => r.type === 'homework').length;
     const examCount = rows.filter((r) => r.type === 'exam').length;
+    syncSubjectFilter(state);
     const weakness = state.subjects.filter((s) => s.strength && s.strength <= 2 && u.usedSubjectIds(state).has(s.id));
     const strengthCount = state.subjects.filter((s) => s.strength && u.usedSubjectIds(state).has(s.id)).length;
     const doneCount = state.homework.filter((h) => h.done).length;
@@ -6144,7 +5715,7 @@ kbd {
             <span style="color:var(--danger);display:flex">${icon('alert', 17)}</span>
             <div>
               <strong style="font-size:11.5px;display:block">دروس نیازمند توجه</strong>
-              <span class="tiny muted">${weakness.length ? weakness.map((s) => s.name).join('، ') : 'همه دروس سطح متوسط به بالا دارند یا سطحشان تعیین شده است.'}</span>
+              <span class="tiny muted">${weakness.length ? weakness.map((s) => u.escapeHtml(s.name)).join('، ') : 'همه دروس سطح متوسط به بالا دارند یا سطحشان تعیین شده است.'}</span>
             </div>
           </div>
           <div class="row" style="align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px dashed var(--border)">
@@ -6215,12 +5786,12 @@ kbd {
           <div class="exam-score-main">
             <strong>${u.escapeHtml(exam.title)}</strong>
             <span>
-              ${subject ? `<span class="subject-chip" style="--c:${subject.color}"><i></i>${u.escapeHtml(subject.name)}</span>` : ''}
+              ${subject ? `<span class="subject-chip" style="--c:${u.safeColor(subject.color)}"><i></i>${u.escapeHtml(subject.name)}</span>` : ''}
               ${u.faDate(exam.date, { weekday: 'long' })}
             </span>
           </div>
           <div class="score-input-wrap">
-            <input class="score-input" type="number" min="0" max="${state.settings.maxGrade}" step="0.25"
+            <input class="score-input" type="text" inputmode="decimal"
               placeholder="نمره" value="${hasScore ? exam.score : ''}" data-exam-score="${exam.id}" aria-label="نمره">
             <span>از ${u.toFa(state.settings.maxGrade)}</span>
           </div>
@@ -6242,7 +5813,7 @@ kbd {
       return `
         <div class="subject-grade-card">
           <div class="subject-grade-head">
-            <div class="subject-grade-name" style="--c:${subject.color}"><i></i>${u.escapeHtml(subject.name)}</div>
+            <div class="subject-grade-name" style="--c:${u.safeColor(subject.color)}"><i></i>${u.escapeHtml(subject.name)}</div>
             <div class="subject-grade-score ${scoreClass(average, state.settings.maxGrade)}">
               ${u.faNumber(average, 2)} <small>از ${u.toFa(state.settings.maxGrade)}</small>
             </div>
@@ -6277,7 +5848,7 @@ kbd {
           <div class="exam-score-main">
             <strong>${u.escapeHtml(grade.title)}</strong>
             <span>
-              ${subject ? `<span class="subject-chip" style="--c:${subject.color}"><i></i>${u.escapeHtml(subject.name)}</span>` : ''}
+              ${subject ? `<span class="subject-chip" style="--c:${u.safeColor(subject.color)}"><i></i>${u.escapeHtml(subject.name)}</span>` : ''}
               ${u.faDate(grade.date, { weekday: 'long' })}
             </span>
           </div>
@@ -6377,7 +5948,7 @@ kbd {
           const target = draft.exams.find((e) => e.id === exam.id);
           target.taken = !target.taken;
         });
-        ui.toast(exam.taken ? 'علامت شرکت برداشته شد.' : 'امتحان به عنوان شرکت‌شده ثبت شد.', 'info');
+        ui.toast(exam.taken ? 'امتحان به عنوان شرکت‌شده ثبت شد.' : 'علامت شرکت برداشته شد.', 'info');
       });
     });
 
@@ -6385,7 +5956,7 @@ kbd {
       input.addEventListener('change', () => {
         const exam = state.exams.find((e) => e.id === input.dataset.examScore);
         if (!exam) return;
-        const raw = input.value.trim();
+        const raw = u.toLatinDigits(input.value.trim());
         if (!raw) {
           App.store.update((draft) => {
             const target = draft.exams.find((e) => e.id === exam.id);
@@ -6398,11 +5969,13 @@ kbd {
         if (Number.isNaN(score) || score < 0 || score > max) {
           ui.toast(`نمره باید بین ۰ و ${u.toFa(max)} باشد.`, 'error');
           input.value = exam.score ?? '';
+          if (input.value === '') input.value = '';
           return;
         }
+        const rounded = Math.round(score * 4) / 4;
         App.store.update((draft) => {
           const target = draft.exams.find((e) => e.id === exam.id);
-          target.score = score;
+          target.score = rounded;
           target.taken = true;
         });
         ui.toast('نمره ذخیره شد.', 'success');
@@ -6549,6 +6122,9 @@ kbd {
     if (study.phase === 'idle' || !study.total) study.total = durationMs();
     const rem = study.phase === 'paused' ? study.remaining || durationMs() : durationMs();
     if (study.phase === 'idle') study.total = durationMs();
+    // F-16: مدت واقعی جلسه هنگام شروع قفل می‌شود تا تغییر تنظیمات وسط کار،
+    // آمار را بالا نبرد.
+    if (study.mode === 'focus') study.sessionMinutes = study.focusMinutes;
     study.phase = 'running';
     study.endAt = Date.now() + rem;
     ensureTicker();
@@ -6664,7 +6240,7 @@ kbd {
 
     if (finishedMode === 'focus') {
       study.focusCount += 1;
-      const minutes = logSession(study.focusMinutes);
+      const minutes = logSession(study.sessionMinutes || study.focusMinutes);
       nextMode = study.focusCount % Math.max(1, s.longEvery) === 0 ? 'long' : 'short';
       const body = `${u.toFa(minutes)} دقیقه ${modeLabel()} ثبت شد. ${nextMode === 'long' ? 'وقت استراحت بلند است.' : 'یک استراحت کوتاه به خودت بده.'}`;
       ui.toast('جلسه مطالعه کامل شد! ' + body, 'success', 6000);
@@ -6715,6 +6291,12 @@ kbd {
     study.subjectId = '';
     study.goal = '';
     study.intentSeen = null;
+    // F-25: وضعیت تایمر بین حساب‌ها نشت نمی‌کند.
+    study.customized = false;
+    study.sessionMinutes = null;
+    study.kind = 'free';
+    const fresh = Number(App.store.state?.settings?.pomodoro?.focus);
+    if (Number.isFinite(fresh) && fresh > 0) study.focusMinutes = fresh;
     if (study.mounted) refresh();
   }
 
@@ -6745,7 +6327,7 @@ kbd {
     const slots = row.slots.map((s) => `زنگ ${u.toFa(s.index + 1)}`).join('، ');
     return `
       <div class="study-plan-row">
-        <span class="study-plan-dot" style="--c:${subject.color}"></span>
+        <span class="study-plan-dot" style="--c:${u.safeColor(subject.color)}"></span>
         <div class="study-plan-info">
           <strong>${u.escapeHtml(subject.name)}</strong>
           <span>
@@ -6838,7 +6420,7 @@ kbd {
     const max = Math.max(...rows.map((row) => row.minutes), 1);
     return `<div class="study-subject-list">${rows.slice(0, 6).map(({ subject, minutes }) => `
       <div class="study-subject-row">
-        <span class="study-subject-name"><i style="--c:${subject.color}"></i>${u.escapeHtml(subject.name)}</span>
+        <span class="study-subject-name"><i style="--c:${u.safeColor(subject.color)}"></i>${u.escapeHtml(subject.name)}</span>
         <span class="study-subject-track"><span style="width:${Math.max(6, Math.round((minutes / max) * 100))}%;--c:${subject.color}"></span></span>
         <strong>${u.toFa(minutes)}<small>دقیقه</small></strong>
       </div>
@@ -6847,7 +6429,9 @@ kbd {
 
   function renderTimers(state) {
     const s = settings();
-    if (!study.customized) study.focusMinutes = s.focus;
+    // F-16: در حین اجرا، مدت جلسه از تنظیمات بازخوانده نمی‌شود؛
+    // فقط در حالت بیکاری مقدار پیش‌فرض تازه می‌شود.
+    if (study.phase === 'idle' && !study.customized) study.focusMinutes = s.focus;
     const running = study.phase === 'running';
     const paused = study.phase === 'paused';
     const idle = study.phase === 'idle';
@@ -6975,7 +6559,7 @@ kbd {
               const d = new Date(x.completedAt);
               const time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
               return `<div class="session-item">
-                <span class="session-dot" style="--c:${sub?.color || 'var(--accent-2)'}"></span>
+                <span class="session-dot" style="--c:${u.safeColor(sub?.color || 'var(--accent-2)')}"></span>
                 <strong>${u.escapeHtml(sub?.name || x.goal || 'مطالعه آزاد')}</strong>
                 <span class="study-kind-badge ${x.kind}">${kind.label}</span>
                 <span>${u.toFa(x.minutes)} دقیقه • ${u.formatTime(time)}</span>
@@ -7063,10 +6647,13 @@ kbd {
   function applyIntent(state) {
     const raw = String(location.hash || '');
     const query = raw.includes('?') ? raw.slice(raw.indexOf('?') + 1) : '';
+    if (!query) return;
     const signature = query;
     if (signature === study.intentSeen) return;
     study.intentSeen = signature;
-    if (!query) return;
+    // F-24: پس از اعمال، امضای مصرف‌شده پاک می‌شود تا باز کردن دوبارهٔ همان
+    // لینک، هدف را دوباره اعمال کند.
+    setTimeout(() => { if (study.intentSeen === signature) study.intentSeen = null; }, 0);
     const params = new URLSearchParams(query);
     const kind = params.get('kind');
     const subject = params.get('subject');
@@ -7242,7 +6829,7 @@ kbd {
               const meta = u.strengthMeta(subject.strength);
               return `
                 <div class="subject-manage-row">
-                  <span class="dot" style="--c:${subject.color}"></span>
+                  <span class="dot" style="--c:${u.safeColor(subject.color)}"></span>
                   <span class="name">${u.escapeHtml(subject.name)}${used.has(subject.id) ? '' : ' <small style="color:var(--muted-2);font-weight:400">(بدون استفاده)</small>'}</span>
                   ${meta ? `<span class="strength-tag" style="--tone:${meta.color}">${meta.label}</span>` : '<span class="strength-tag" style="--tone:var(--muted-2)">بدون سطح</span>'}
                   <button class="icon-btn sm" data-edit-subject="${subject.id}" aria-label="ویرایش">${icon('edit', 13)}</button>
@@ -7259,7 +6846,7 @@ kbd {
           ${subjectsWithStrength.length ? `<div class="grid grid-2" style="gap:8px 18px">
             ${subjectsWithStrength.map((subject) => `
               <div class="settings-row" style="padding:6px 0">
-                <div class="subject-grade-name" style="--c:${subject.color}"><i></i>${u.escapeHtml(subject.name)}</div>
+                <div class="subject-grade-name" style="--c:${u.safeColor(subject.color)}"><i></i>${u.escapeHtml(subject.name)}</div>
                 <select class="select" data-strength="${subject.id}" style="width:auto;min-width:130px;padding:5px 26px 5px 8px;font-size:10.5px">
                   <option value="">تعیین نشده</option>
                   ${u.STRENGTHS.map((x) => `<option value="${x.level}" ${subject.strength === x.level ? 'selected' : ''}>${x.label}</option>`).join('')}
@@ -7301,7 +6888,7 @@ kbd {
           <div class="about-box">
             ${App.icons.logo(48)}
             <div>
-              <strong>درس‌نامه نسخه ${u.toFa(info.version || '1.2.0')} — نسخهٔ وب (PWA)</strong>
+              <strong>درس‌نامه نسخهٔ ${u.toFa(info.version || '1.2.0')} — نسخهٔ وب</strong>
               <span>اجرای مستقیم در مرورگر، بدون نصب • داده‌ها فقط روی همین مرورگر ذخیره می‌شود</span>
             </div>
           </div>
@@ -7338,6 +6925,12 @@ kbd {
       const name = root.querySelector('#set-name').value.trim();
       const school = root.querySelector('#set-school').value.trim();
       const grade = Number(root.querySelector('#set-grade').value) || 7;
+      // F-29: نام خالی ذخیره نمی‌شود.
+      if (!name) {
+        ui.toast('نام را خالی نگذار؛ مثلاً اسم کوچکت را بنویس.', 'error');
+        root.querySelector('#set-name').focus();
+        return;
+      }
       App.store.update((draft) => {
         draft.profile.name = name;
         draft.profile.school = school;
@@ -7443,23 +7036,44 @@ kbd {
       });
     });
 
-    root.querySelector('#save-max-grade')?.addEventListener('click', () => {
-      const value = Number(root.querySelector('#set-max-grade').value);
-      if (!value || value < 1 || value > 100) {
-        ui.toast('سقف نمره باید بین ۱ تا ۱۰۰ باشد.', 'error');
+    root.querySelector('#save-max-grade')?.addEventListener('click', async () => {
+      const value = Number(u.toLatinDigits(root.querySelector('#set-max-grade').value.trim()));
+      if (!Number.isInteger(value) || value < 1 || value > 100) {
+        ui.toast('سقف نمره باید عدد صحیحی بین ۱ تا ۱۰۰ باشد.', 'error');
         return;
+      }
+      // F-27: کاهش سقف زیر نمره‌های ثبت‌شده، بدون تأیید کاربر انجام نمی‌شود.
+      const entries = u.scoreEntries(state);
+      const over = entries.filter((e) => e.score > value);
+      if (over.length) {
+        const ok = await ui.confirm({
+          title: 'کاهش سقف نمره',
+          message: `با این سقف، ${u.toFa(over.length)} نمرهٔ ثبت‌شده بزرگ‌تر از سقف می‌شود و معدل بی‌معنا می‌گردد. ادامه می‌دهی؟`,
+          danger: true,
+          confirmText: 'بله، ذخیره کن'
+        });
+        if (!ok) return;
       }
       App.store.update((draft) => { draft.settings.maxGrade = value; });
       ui.toast('سقف نمره ذخیره شد.', 'success');
     });
 
     root.querySelector('#save-pomodoro')?.addEventListener('click', () => {
-      const focus = Number(root.querySelector('#pomo-focus').value);
-      const short = Number(root.querySelector('#pomo-short').value);
-      const long = Number(root.querySelector('#pomo-long').value);
-      const longEvery = Number(root.querySelector('#pomo-every').value);
-      if (!focus || !short || !long || !longEvery || focus > 180 || short > 60 || long > 120) {
-        ui.toast('زمان‌ها را در محدوده معتبر وارد کن.', 'error');
+      // F-17: اعتبارسنجی کامل — عدد صحیح در بازهٔ مجاز؛ مقدار منفی و اعشاری رد می‌شود.
+      const read = (sel) => u.toLatinDigits(root.querySelector(sel).value.trim());
+      const focus = Number(read('#pomo-focus'));
+      const short = Number(read('#pomo-short'));
+      const long = Number(read('#pomo-long'));
+      const longEvery = Number(read('#pomo-every'));
+      const rules = [
+        [focus, 5, 180, 'تمرکز باید عدد صحیحی بین ۵ تا ۱۸۰ دقیقه باشد.'],
+        [short, 1, 60, 'استراحت کوتاه باید عدد صحیحی بین ۱ تا ۶۰ دقیقه باشد.'],
+        [long, 5, 120, 'استراحت بلند باید عدد صحیحی بین ۵ تا ۱۲۰ دقیقه باشد.'],
+        [longEvery, 2, 8, '«استراحت بلند بعد از» باید عدد صحیحی بین ۲ تا ۸ باشد.']
+      ];
+      const bad = rules.find(([v, lo, hi]) => !Number.isInteger(v) || v < lo || v > hi);
+      if (bad) {
+        ui.toast(bad[3], 'error');
         return;
       }
       App.store.update((draft) => {
@@ -7477,10 +7091,20 @@ kbd {
     });
 
     root.querySelector('#set-notify')?.addEventListener('change', async (event) => {
-      App.store.update((draft) => { draft.settings.notifications = event.target.checked; });
-      if (event.target.checked && 'Notification' in window && Notification.permission === 'default') {
-        try { await Notification.requestPermission(); } catch { /* noop */ }
+      // F-28: تا مجوز واقعی گرفته نشود، کلید روشن نمی‌ماند.
+      if (event.target.checked && 'Notification' in window) {
+        let permission = Notification.permission;
+        if (permission === 'default') {
+          try { permission = await Notification.requestPermission(); } catch { permission = 'denied'; }
+        }
+        if (permission !== 'granted') {
+          event.target.checked = false;
+          App.store.update((draft) => { draft.settings.notifications = false; });
+          ui.toast('مرورگر اجازهٔ اعلان نداد؛ از تنظیماتِ سایت (کنار نشانی صفحه) اجازه بده.', 'error', 4200);
+          return;
+        }
       }
+      App.store.update((draft) => { draft.settings.notifications = event.target.checked; });
       ui.toast(event.target.checked ? 'اعلان‌ها فعال شد.' : 'اعلان‌ها غیرفعال شد.', 'info', 1800);
     });
 
@@ -7513,16 +7137,31 @@ kbd {
           ui.toast('فایل انتخاب‌شده معتبر نیست.', 'error');
           return;
         }
+        // F-02: اعتبارسنجی عمیق — هر حساب باید ساختار معتبر داشته باشد.
+        const invalidUser = isEnvelope && parsed.users.find((user) => (
+          !user || typeof user !== 'object' || Array.isArray(user)
+          || !user.data || typeof user.data !== 'object' || Array.isArray(user.data)
+        ));
+        if (invalidUser) {
+          ui.toast('فایل پشتیبان کامل نیست: حداقل یکی از حساب‌ها دادهٔ معتبر ندارد.', 'error', 5000);
+          return;
+        }
+        const summary = isEnvelope
+          ? `${u.toFa(parsed.users.length)} حساب در فایل است و همهٔ حساب‌های فعلی جایگزین می‌شوند.`
+          : 'داده‌های کاربر فعال با محتوای این فایل جایگزین می‌شود؛ حساب‌های دیگر دست‌نخورده می‌مانند.';
         const ok = await ui.confirm({
           title: 'بازیابی نسخه پشتیبان',
-          message: isEnvelope
-            ? 'همهٔ حساب‌های فعلی با حساب‌های داخل این فایل جایگزین می‌شوند. ادامه می‌دهی؟'
-            : 'داده‌های کاربر فعال با محتوای این فایل جایگزین می‌شود؛ حساب‌های دیگر دست‌نخورده می‌مانند. ادامه می‌دهی؟',
+          message: summary + ' از دادهٔ فعلی هم نسخهٔ پشتیبان در حافظهٔ مرورگر نگه داشته می‌شود. ادامه می‌دهی؟',
           confirmText: 'بازیابی کن'
         });
         if (!ok) return;
-        if (isEnvelope) App.store.importSnapshot(parsed);
+        let result;
+        if (isEnvelope) result = App.store.importSnapshot(parsed);
         else App.store.replace(parsed);
+        if (result && result.ok === false) {
+          ui.toast(result.error || 'بازیابی انجام نشد.', 'error', 5000);
+          return;
+        }
         location.hash = '#/home';
         ui.toast('نسخه پشتیبان بازیابی شد.', 'success');
       });
@@ -7945,7 +7584,7 @@ kbd {
       <div class="grid" style="gap:8px">
         ${subjects.map((subject) => `
           <div class="strength-card">
-            <div class="strength-card-name" style="--c:${subject.color}"><i></i>${u.escapeHtml(subject.name)}</div>
+            <div class="strength-card-name" style="--c:${u.safeColor(subject.color)}"><i></i>${u.escapeHtml(subject.name)}</div>
             ${ui.strengthPicker(`wiz-strength-${subject.id}`, subject.strength)}
           </div>
         `).join('')}
@@ -8151,14 +7790,15 @@ kbd {
 </script>
     <script>
 /* ===== js/pwa.js ===== */
-/* درس‌نامه — PWA: ثبت سرویس‌ورکر، دکمهٔ نصب و پیام‌های به‌روزرسانی */
+/* درس‌نامه — نصب به‌عنوان برنامه: در فایل تک‌صفحه‌ای بدون سرور، سرویس‌ورکر
+   ثبت نمی‌شود (نیازمند HTTPS و فایل جداگانه است)؛ فقط راهنمای نصب مرورگر. */
 (function () {
   const App = window.App;
   let deferredPrompt = null;
 
   function init() {
-    if (false && 'serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').then((reg) => {
+    if ('serviceWorker' in navigator && window.isSecureContext) {
+      navigator.serviceWorker.register('./sw.js').then((reg) => {
         reg.addEventListener('updatefound', () => {
           const worker = reg.installing;
           worker?.addEventListener?.('statechange', () => {
@@ -8259,6 +7899,12 @@ kbd {
   function setSidebar(collapsed) {
     document.documentElement.dataset.sidebar = collapsed ? 'collapsed' : 'open';
     saveSidebarState(collapsed);
+    // F-11: نوار جمع‌شده از مسیر صفحه‌کلید و صفحه‌خوان هم بیرون می‌رود.
+    const sidebar = document.getElementById('sidebar');
+    if (sidebar) {
+      if (collapsed) sidebar.setAttribute('inert', '');
+      else sidebar.removeAttribute('inert');
+    }
   }
 
   function isStandalone() {
@@ -8446,6 +8092,17 @@ kbd {
     const pageRoot = document.getElementById('page-root');
     if (!pageRoot) return;
     const page = App.pages[App.view.page] ? App.view.page : 'home';
+    /* F-10: پیش از رندر دوباره، وضعیت کادر فعال (فوکوس، مکان‌نما و مقدار)
+       نگه داشته و پس از رندر روی معادلش بازگردانده می‌شود. */
+    const activeWas = document.activeElement;
+    const infoWas = activeWas instanceof HTMLElement && pageRoot.contains(activeWas) ? {
+      id: activeWas.id || null,
+      name: activeWas.getAttribute('name') || null,
+      dataAttr: activeWas.getAttribute('data-exam-score') || null,
+      value: activeWas.value,
+      selStart: activeWas.selectionStart,
+      selEnd: activeWas.selectionEnd
+    } : null;
 
     if (App.view.lastPage && App.view.lastPage !== page) {
       try { App.pages[App.view.lastPage]?.unmount?.(); } catch (error) { console.warn(error); }
@@ -8458,6 +8115,19 @@ kbd {
     } catch (error) {
       console.error('page render failed', page, error);
       pageRoot.innerHTML = `<div class="card">${App.ui.emptyState('alert', 'خطایی رخ داد', 'صفحه دوباره بارگذاری می‌شود. اگر مشکل ادامه داشت برنامه را باز و بسته کن.')}</div>`;
+    }
+    if (infoWas) {
+      let next = null;
+      if (infoWas.id) next = pageRoot.querySelector('#' + CSS.escape(infoWas.id));
+      if (!next && infoWas.dataAttr) next = pageRoot.querySelector('[data-exam-score="' + infoWas.dataAttr + '"]');
+      if (!next && infoWas.name) next = pageRoot.querySelector('[name="' + infoWas.name + '"]');
+      if (next instanceof HTMLElement) {
+        if (typeof next.value === 'string' && infoWas.value !== undefined) next.value = infoWas.value;
+        try {
+          next.focus({ preventScroll: true });
+          next.setSelectionRange?.(infoWas.selStart, infoWas.selEnd);
+        } catch { /* عناصر بدون انتخاب متن */ }
+      }
     }
     App.view.lastPage = page;
     updateShell();
@@ -8533,6 +8203,8 @@ kbd {
     const target = event.target;
     const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable);
     if (document.querySelector('.modal-backdrop')) return;
+    // F-12: هیچ میان‌بری در حین تایپ کار نمی‌کند؛ فرم نیمه‌کاره از دست نمی‌رود.
+    if (typing) return;
 
     // Alt + digit: مرورگرها Ctrl+number را برای جابه‌جایی زبانه‌ها می‌گیرند؛
     // کلیدهای میان‌بر وب با Alt کار می‌کنند و بر اساس کدِ فیزیکی کلید تشخیص داده می‌شوند.
@@ -8560,6 +8232,7 @@ kbd {
     }
 
     if (event.code === 'Space' && !typing && App.view.page === 'study') {
+      if (event.repeat) return; // F-19: نگه‌داشتن Space نباید تایمر را بالاپایین کند
       const btn = document.querySelector('[data-pomo-start]');
       if (btn) {
         event.preventDefault();
@@ -8573,7 +8246,16 @@ kbd {
       await App.store.init();
     } catch (error) {
       console.error('boot failed', error);
-      document.getElementById('app').innerHTML = `<div class="boot-screen"><strong>خطا در بارگذاری داده‌ها</strong><span class="boot-sub">لطفاً برنامه را دوباره باز کن.</span></div>`;
+      document.getElementById('app').innerHTML = `<div class="boot-screen"><strong>خطا در بارگذاری داده‌ها</strong><span class="boot-sub">دادهٔ ذخیره‌شده خوانا نیست. رشتهٔ خام در کلید darsnameh-corrupted نگه داشته شد.</span><button class="btn btn-danger" id="boot-reset" style="margin-top:14px">بازنشانی داده و شروع تازه</button></div>`;
+      document.getElementById('boot-reset')?.addEventListener('click', async () => {
+        if (!window.confirm('همهٔ دادهٔ ذخیره‌شدهٔ این برنامه پاک شود و از نو شروع کنیم؟')) return;
+        try {
+          const raw = localStorage.getItem('darsnameh-data');
+          if (raw) localStorage.setItem('darsnameh-corrupted', raw);
+          localStorage.removeItem('darsnameh-data');
+        } catch (storageError) { console.error(storageError); }
+        location.reload();
+      });
       return;
     }
 
@@ -8587,7 +8269,15 @@ kbd {
     });
 
     window.matchMedia?.('(prefers-color-scheme: light)')?.addEventListener?.('change', () => {
-      if (App.store.state.settings.theme === 'system') applyTheme(App.store.state);
+      if (App.store.state.settings.theme === 'system') {
+        applyTheme(App.store.state);
+        // F-26: آیکون دکمهٔ تغییر تم هم به حالت تازه به‌روز می‌شود.
+        const current = resolveTheme(App.store.state) === 'dark' ? 'sun' : 'moon';
+        const toggle = document.getElementById('theme-toggle');
+        if (toggle) toggle.innerHTML = icon(current, 17);
+        const toggleTop = document.getElementById('theme-toggle-top');
+        if (toggleTop) toggleTop.innerHTML = icon(current, 17);
+      }
     });
 
     document.addEventListener('click', (event) => {
@@ -8597,6 +8287,18 @@ kbd {
         navigate(go.dataset.go);
       }
     });
+
+    if (App.store.corruptedBackup) {
+      // F-03: دادهٔ خراب پیدا شد؛ بدون رضایت کاربر چیزی بازنویسی نمی‌شود.
+      const keep = window.confirm('دادهٔ ذخیره‌شدهٔ قبلی خوانا نبود.\n«تأیید» = شروع تازه (رشتهٔ خراب در کلید darsnameh-corrupted نگه داشته می‌شود)\n«انصراف» = توقف؛ ابتدا از تنظیمات مرورگر داده را بررسی کن.');
+      if (!keep) {
+        document.getElementById('app').innerHTML = `<div class="boot-screen"><strong>دادهٔ قبلی دست‌نخورده ماند</strong><span class="boot-sub">برای بررسی، رشتهٔ خام در کلید darsnameh-corrupted ذخیره شد. بعد از رفع مشکل، صفحه را دوباره باز کن.</span></div>`;
+        return;
+      }
+      App.store.restoreCorrupted();
+      App.store.persist(true);
+      App.store.discardCorrupted();
+    }
 
     if (!location.hash) {
       history.replaceState(null, '', '#/home');
@@ -8619,14 +8321,5 @@ kbd {
 })();
 
 </script>
-    <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').catch((error) => {
-            console.error('Service Worker registration failed:', error);
-          });
-        });
-      }
-    </script>
   </body>
 </html>
